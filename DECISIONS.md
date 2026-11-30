@@ -36,3 +36,12 @@ Format : choix — raison (une ligne). Vérifications en ligne faites le 30/11/2
 - Retrait d'une ligne « Demain » = marquée retirée (et non effacée) — l'historique garde la trace.
 - Téléphone en mode « Alertes seulement » : stock non compté, préparations non terminées, tablette silencieuse.
 - Valeurs à confirmer (mardi-samedi) : croûtons mini 2 / maxi 1 → « À faire » sans quantité ; jus réduit mini vide / maxi 0,5.
+
+## Ajouts (phases 3 à 6)
+- L'ordre d'arrivée des événements ne change pas le résultat côté serveur (chaque champ garde l'action la plus récente selon l'heure de la tablette) — robuste aux renvois après coupure.
+- Une clé de chiffrement Web Push neuve par message — recommandation de la RFC 8291.
+- Origine des essais d'appairage stockée hachée — limite les essais sans conserver d'adresse IP.
+- Fonctions déployées avec `--use-api` — pas besoin de Docker sur le Mac.
+- Tests GitHub sous Node 24 (LTS disponible partout), développement local sous Node 26 — le code n'utilise que des fonctions communes aux deux.
+- Les tests de bout en bout de la tablette tournent aussi sur le runner Windows avant chaque .exe — vérifie le stockage sous NTFS.
+- Mode démonstration de la PWA (`?demo`) — vérification visuelle sans serveur, données marquées « fictives ».

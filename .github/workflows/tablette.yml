@@ -1,0 +1,47 @@
+# Fabrique le .exe de la tablette sur un ordinateur Windows de GitHub (installateur + portable, x64),
+# après avoir lancé tous les tests. Déclenchement : bouton « Run workflow » ou étiquette v1.2.3.
+name: Tablette (.exe)
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Tests métier, base de données et notifications
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Dépendances de la tablette
+        working-directory: tablette
+        run: npm ci --no-audit --no-fund
+      - name: Tests de la tablette (stockage + application réelle sous Windows)
+        working-directory: tablette
+        run: npm test
+      - name: Fabrication du .exe
+        working-directory: tablette
+        run: npm run dist
+      - name: Empreintes SHA-256
+        working-directory: tablette/dist
+        shell: pwsh
+        run: |
+          Get-ChildItem *.exe | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.Name } | Tee-Object SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepa-5-avenues-tablette
+          path: |
+            tablette/dist/*.exe
+            tablette/dist/SHA256SUMS.txt
+          retention-days: 30
+      - name: Publication (dépôt privé) si étiquette de version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "${{ github.ref_name }}" (Get-ChildItem tablette/dist/*.exe) tablette/dist/SHA256SUMS.txt --title "Tablette ${{ github.ref_name }}" --notes "Voir README : installation et vérification SHA-256."

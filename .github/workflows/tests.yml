@@ -1,0 +1,19 @@
+# Tests à chaque envoi de code (Linux, environ 1 minute).
+name: Tests
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund && npm test
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - working-directory: supabase/functions
+        run: deno check notifier/index.ts appairer/index.ts && deno test --no-check --allow-net tests/

@@ -1,0 +1,20 @@
+# Ping quotidien du projet Supabase gratuit : évite sa mise en pause après 7 jours sans activité
+# (fermeture annuelle du restaurant). Ne lit aucune donnée. Environ 15 secondes de calcul par jour.
+name: Ping Supabase
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: config/serveur.json, sparse-checkout-cone-mode: false }
+      - name: Ping
+        run: |
+          URL=$(python3 -c "import json;print(json.load(open('config/serveur.json'))['supabaseUrl'])")
+          CLE=$(python3 -c "import json;print(json.load(open('config/serveur.json'))['clePublique'])")
+          if [ -z "$URL" ]; then echo "Serveur non configuré"; exit 0; fi
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $CLE" -H "Content-Type: application/json" -d '{}'
