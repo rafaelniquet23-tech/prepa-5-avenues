@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#14624a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prépa 5 Av.">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="icon" href="icones/icone-192.png">
+<title>Prépa 5 Avenues</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bandeau"></div>
+<main id="ecran"><div class="vide">Chargement…</div></main>
+<nav id="onglets" hidden>
+  <button data-v="accueil">🏠<span>Accueil</span></button>
+  <button data-v="fil">🕒<span>Fil</span></button>
+  <button data-v="detail">📋<span>Détail</span></button>
+  <button data-v="demain">📝<span>Demain</span></button>
+  <button data-v="plus">⚙️<span>Plus</span></button>
+</nav>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

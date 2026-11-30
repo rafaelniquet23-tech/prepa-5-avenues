@@ -1,0 +1,11 @@
+{
+  "name": "prepa-5-avenues-telephone",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  }
+}

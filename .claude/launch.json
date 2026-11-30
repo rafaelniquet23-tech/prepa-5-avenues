@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "pwa", "runtimeExecutable": "/Users/rafaelniquet/.local/node-v26.13.1-darwin-arm64/bin/node", "runtimeArgs": ["scripts/serveur-local.mjs", "5180"], "port": 5180 }
+  ]
+}
