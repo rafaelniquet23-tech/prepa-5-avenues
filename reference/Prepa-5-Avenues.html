@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prépa 5 Avenues</title>
+<style>
+:root{--bg:#f4f3ef;--card:#fff;--ink:#1b1d1c;--mut:#666b68;--line:#dedcd5;--acc:#14624a;--on:#fff;--low:#b3361c;--lowbg:#fdeee9;--warn:#fff3cf;--warnink:#5c4500}
+@media (prefers-color-scheme:dark){:root{--bg:#121413;--card:#1d201f;--ink:#eef0ee;--mut:#9ba29e;--line:#313634;--acc:#55c39c;--on:#08130f;--low:#ff8f75;--lowbg:#3a201a;--warn:#3b3012;--warnink:#f4dc93}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+nav{gap:4px}
+nav button{font-size:13px;white-space:nowrap;padding:12px 2px}
+.form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.form select,.form input{width:100%;height:46px;margin-bottom:8px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.form .primary{margin-top:0}
+.del{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:14px;flex:none}
+.note{display:block;font-weight:600;margin-bottom:10px}
+.note textarea{display:block;width:100%;margin-top:4px;padding:10px;font-weight:400;border:1px solid var(--line);border-radius:10px;background:var(--card);resize:vertical}
+button{cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+header{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:2}
+h1{font-size:13px;margin:0 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.svc{display:flex;align-items:center;gap:8px;background:var(--acc);color:var(--on);border-radius:14px;padding:6px}
+.svc button{background:none;border:0;color:var(--on);font-size:28px;width:48px;height:48px}
+.svc button:disabled{opacity:.3;cursor:default}
+.svc div{flex:1;text-align:center}
+.svc small{display:block;font-size:12px;opacity:.85}
+.svc strong{font-size:18px}
+#auto{display:none;width:100%;margin-top:6px;padding:8px;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:10px}
+nav{display:flex;gap:6px;margin-top:8px}
+nav button{flex:auto;padding:10px 4px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600}
+nav button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.msg{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}
+.msg:empty{display:none}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:18px 0 6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.row.low{border-color:var(--low);background:var(--lowbg)}
+.info{flex:1;min-width:0}
+.nom{font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--mut)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:22px}
+.step input{width:62px;height:44px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:18px;font-weight:700}
+label.row{cursor:pointer}
+label.row input{width:28px;height:28px;accent-color:var(--acc);flex:none}
+.qty{font-size:18px;font-weight:700;text-align:right;max-width:40%}
+.done .nom,.done .qty{text-decoration:line-through;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.hist{width:100%;text-align:left;justify-content:space-between}
+.back{margin-top:12px;padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.primary{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Les Bavards · 5 Avenues · Préparations</h1>
+  <div class="svc">
+    <button id="prev" aria-label="Service précédent">‹</button>
+    <div><small id="svcLabel">Pour le service suivant</small><strong id="svcName">…</strong></div>
+    <button id="next" aria-label="Service d'après">›</button>
+  </div>
+  <button id="auto">Revenir au service suivant</button>
+  <nav>
+    <button data-tab="stock" aria-selected="true">1. Stock</button>
+    <button data-tab="prep" aria-selected="false">2. À préparer</button>
+    <button data-tab="demain" aria-selected="false">3. Demain</button>
+    <button data-tab="hist" aria-selected="false">Historique</button>
+  </nav>
+</header>
+<div class="msg" id="err" role="alert"></div>
+<main id="main"><div class="empty">Chargement…</div></main>
+<section id="demain" hidden>
+  <h2 id="demainTitre">Pour demain</h2>
+  <form class="form" id="fProd">
+    <select id="xProd" aria-label="Produit"></select>
+    <input id="xQte" inputmode="decimal" autocomplete="off" placeholder="Quantité (facultatif)" aria-label="Quantité">
+    <button class="primary">Ajouter ce produit</button>
+  </form>
+  <form class="form" id="fLibre">
+    <input id="xTexte" autocomplete="off" maxlength="200" placeholder="Autre préparation (texte libre)" aria-label="Autre préparation">
+    <button class="primary">Ajouter cette ligne</button>
+  </form>
+  <p class="sub" id="demainState" role="status"></p>
+  <h2>Noté pour demain</h2>
+  <div id="demainListe"></div>
+</section>
+<section id="notes" hidden>
+  <h2>À noter pour ce service</h2>
+  <label class="note">Entrée du jour<textarea data-f="entree" rows="2" maxlength="300"></textarea></label>
+  <label class="note">Suggestion<textarea data-f="suggestion" rows="2" maxlength="300"></textarea></label>
+  <label class="note">Plat du jour<textarea data-f="platjour" rows="2" maxlength="300"></textarea></label>
+  <label class="note">Salade du moment<textarea data-f="salade" rows="2" maxlength="300"></textarea></label>
+  <p class="sub" id="noteState" role="status"></p>
+  <button class="primary" id="pdfBtn" hidden>Télécharger la liste en PDF</button>
+  <p class="sub" id="pdfState" role="status"></p>
+</section>
+</div>
+<script>
+"use strict";
+/* Heure de début des services : au-delà, l'appli vise le service d'après */
+const DEBUT = {midi:12, soir:19};
+const JOURS = ["dim","lun","mar","mer","jeu","ven","sam"];
+const $ = id => document.getElementById(id);
+
+/* ---------- Services : midi 7j/7, soir du mardi au samedi ---------- */
+const hasSoir = d => d.getDay()>=2 && d.getDay()<=6;
+const day = (d,n=0) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mk = (d,s) => ({date:day(d),s,id:iso(d)+"-"+(s==="midi"?1:2)});
+function nextOf(x){ return x.s==="midi" && hasSoir(x.date) ? mk(x.date,"soir") : mk(day(x.date,1),"midi"); }
+function prevOf(x){
+  if(x.s==="soir") return mk(x.date,"midi");
+  const d=day(x.date,-1); return mk(d,hasSoir(d)?"soir":"midi");
+}
+function upcoming(now){
+  const h=now.getHours()+now.getMinutes()/60;
+  if(h<DEBUT.midi) return mk(now,"midi");
+  if(hasSoir(now) && h<DEBUT.soir) return mk(now,"soir");
+  return mk(day(now,1),"midi");
+}
+const long = d => d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).replace(/ 1 /," 1er ");
+const title = x => { const t=long(x.date)+" · "+x.s; return t[0].toUpperCase()+t.slice(1); };
+const fromId = id => { const [y,m,d,s]=id.split("-").map(Number); return mk(new Date(y,m-1,d),s===1?"midi":"soir"); };
+
+/* ---------- Produits (feuille « 5 Avenues ») ----------
+   [id, nom, unité, contenant, pas des boutons, [mini,maxi] dim-lun, [mini,maxi] mar-sam,
+    rang planning, durée min, bloc partagé, quantité par portion]   null = case vide */
+const RAYONS = {
+"Entrées":[
+ ["oeufs","Œufs durs","pièces","",1,[25,null],[30,40],18.5,15,"aïoli"],
+ ["poireaux","Poireaux","g","",50,[400,800],[700,900],5,5],
+ ["cacahuetes","Cacahuètes mixées","petit bac","",.5,[.5,1],[1,1],31,5],
+ ["crudites","Crudités","g","grand bac",50,[300,500],[600,null],29,5],
+ ["veloute","Velouté","petit bac","",.5,[1,2],[2,2],13,15],
+ ["croutons","Croûtons","petit bac","plastique",.5,[1,2],[2,1],10,5]],
+"Plats":[
+ ["carottes","Carottes aïoli","pièces","3 par portion",1,[24,30],[30,36],18.1,15,"aïoli",3],
+ ["pdt","Pommes de terre aïoli","pièces","5 par portion",1,[40,50],[50,60],18.2,15,"aïoli",5],
+ ["choufleur","Chou-fleur aïoli","pièces","2 par portion",1,[16,20],[20,24],18.3,15,"aïoli",2],
+ ["haricots","Haricots verts aïoli","g","60 g par portion",60,[500,700],[600,720],18.4,15,"aïoli",60],
+ ["poissons","Poissons","pièces","",1,[8,10],[10,12],16,5],
+ ["suggestion","Plats mijotés / Suggestion","portions","",1,[10,20],[20,20],1,30],
+ ["saucisses","Saucisses cuites","pièces","",1,[10,30],[30,40],19,5],
+ ["puree","Purée","gastro ½","1,5 kg",.5,[1,null],[1,2],4,20],
+ ["jus","Jus réduit","bac 1/9","petit bac plastique",.5,[.5,null],[null,.5],27,5],
+ ["croque","Croque-monsieur","pièces","",1,[8,10],[12,14],9,15],
+ ["coquillettes","Coquillettes","grand bac","",.5,[1,2],[1,2],30,5],
+ ["viande","Viande hachée 120 g","pièces","",1,[8,10],[8,12],33,5],
+ ["steak","Steak à cheval 120 g","pièces","",1,[4,6],[4,6],99,0],
+ ["frites","Frites","bac ½","",.25,[.75,1],[1,1.5],20,15]],
+"Sauces":[
+ ["bechamel","Béchamel","g","",50,[400,null],[500,null],2,10],
+ ["saucecoq","Sauce coquillettes","g","",50,[200,null],[300,null],25,5],
+ ["tartare","Sauce tartare","g","",50,[200,null],[250,null],24,5],
+ ["vinaigrette","Sauce vinaigrette","grand biberon","",.5,[.5,1],[1,2],23,5],
+ ["sauceaioli","Sauce aïoli","g","grand bac",50,[300,null],[400,null],22,5],
+ ["mayo","Sauce mayonnaise","petit biberon","",.5,[1.5,2],[2,3],21,5],
+ ["pesto","Pesto","petit biberon","",.5,[.5,null],[.5,null],26,5]],
+"Desserts":[
+ ["mousse","Mousse","pièces","",1,[8,10],[14,16],6,20],
+ ["compote","Compote","g","",50,[500,800],[800,1000],14,10],
+ ["choux","Choux","pièces","",1,[12,25],[20,30],3,20],
+ ["speculoos","Spéculoos","g","bac",50,[200,200],[200,200],99,0],
+ ["riz","Riz au lait","g","",50,[500,1000],[1000,1500],15,5],
+ ["marcellin","Brick de Saint-Marcellin","pièces","",1,[8,8],[8,8],28,5],
+ ["creme","Crème pâtissière","g","",50,[300,500],[500,null],11,5]],
+"Tranchage":[
+ ["chorizo","Chorizo","g","",50,[200,300],[300,300],8,10,"tranchage"],
+ ["jambon","Jambon","g","",50,[300,500],[500,500],8,10,"tranchage"],
+ ["rosette","Rosette","g","",50,[200,300],[300,300],8,10,"tranchage"]]
+};
+const PRODUITS = Object.entries(RAYONS).flatMap(([cat,l])=>l.map(([id,nom,unite,note,pas,dl,ms,rang,duree,bloc,par])=>
+  ({id,cat,nom,unite,note,pas,s:{dl,ms},rang,duree,bloc:bloc||"",par:par||0})));
+
+/* ---------- État ---------- */
+let dl=null, db=null, produits=PRODUITS, cur=upcoming(new Date()), manual=false, tab="stock";
+let lines={}, unsub=null, ready=false, histOpen=null;
+const chains={}, known=new Set(), timers={}, pending={};
+
+const fmt = n => n.toLocaleString("fr-FR",{maximumFractionDigits:2});
+function parse(v){ v=String(v).trim().replace(",","."); if(v==="") return null; const n=Number(v); return Number.isFinite(n)&&n>=0?n:undefined; }
+function seuil(p){
+  const d=cur.date.getDay(), v=p.s[d<=1?"dl":"ms"];
+  return v?{mini:v[0],maxi:v[1]}:null;
+}
+const actifs = () => produits.filter(seuil);
+const stockOf = pid => { const l=lines[pid]; return l && typeof l.stock==="number" ? l.stock : null; };
+/* À préparer si stock < mini (ou < maxi quand le mini est vide) */
+const need = l => typeof l.stock==="number" && l.stock < (l.mini ?? l.maxi);
+/* Quantité = maxi − stock ; null si le maxi est vide ou inférieur au mini */
+const qty = l => l.maxi==null || (l.mini!=null && l.maxi<l.mini) ? null : Math.round((l.maxi-l.stock)*100)/100;
+const val = (n,u) => n==null ? "–" : fmt(n)+(u==="g"?" g":"");
+const avec = (n,u) => fmt(n)+(u?" "+u:"");
+const bornes = x => "Mini "+val(x.mini,x.unite)+" · Maxi "+val(x.maxi,x.unite);
+const fiche = p => Object.assign({nom:p.nom,unite:p.unite,cat:p.cat,ordre:produits.indexOf(p),rang:p.rang,duree:p.duree,bloc:p.bloc,par:p.par},seuil(p));
+function el(tag,cls,text){ const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e; }
+function error(t){ $("err").textContent=t||""; }
+function fail(e){
+  error(e && e.code==="invalid_argument"
+    ? "Enregistrement refusé : ce compte est probablement en lecture seule. Le propriétaire doit donner l'accès « Peut modifier »."
+    : "Enregistrement ou lecture impossible. Vérifie la connexion puis ressaisis la dernière valeur.");
+}
+
+/* ---------- Écritures (une à la fois par document) ---------- */
+function queue(key,fn){
+  chains[key]=(chains[key]||Promise.resolve()).then(fn).then(()=>error(""),fail);
+  return chains[key];
+}
+function save(svc,pid,patch){
+  const prevLine=lines[pid];
+  const line=Object.assign({},prevLine,patch);
+  lines[pid]=line; refresh();
+  queue("s/"+svc.id, async()=>{
+    if(known.has(svc.id)) return;
+    const ref=db.doc("services/"+svc.id);
+    if(!(await ref.get()).exists) await ref.set({cle:svc.id,date:iso(svc.date),service:svc.s});
+    known.add(svc.id);
+  });
+  queue(svc.id+"/"+pid, async()=>{
+    await chains["s/"+svc.id];
+    const ref=db.doc("services/"+svc.id+"/lignes/"+pid);
+    if((await ref.get()).exists) await ref.update(patch); else await ref.set(line);
+  });
+}
+function setStock(svc,p,value){
+  if(svc.id!==cur.id) return;
+  if(stockOf(p.id)===value) return;
+  save(svc,p.id,Object.assign(fiche(p),{stock:value,fait:false}));
+}
+function flush(){ for(const k in pending){ clearTimeout(timers[k]); const f=pending[k]; delete pending[k]; f(); } }
+
+/* ---------- Notes du service ---------- */
+const NOTES = {entree:"Entrée du jour",suggestion:"Suggestion",platjour:"Plat du jour",salade:"Salade du moment"};
+const champs = () => [...document.querySelectorAll("#notes textarea")];
+let notes={}, notesReady=false, unsubNotes=null;
+function refreshNotes(){
+  for(const t of champs()){
+    const f=t.dataset.f;
+    if(document.activeElement!==t && !pending["n_"+f]) t.value=notes[f]||"";
+    t.disabled=!notesReady;
+  }
+}
+function saveNote(svc,f,value){
+  if(svc.id!==cur.id || (notes[f]||"")===value) return;
+  const local=notes; local[f]=value; $("noteState").textContent="Enregistrement…";
+  queue("s/"+svc.id, async()=>{
+    try{
+      const ref=db.doc("services/"+svc.id);
+      if((await ref.get()).exists) await ref.update({[f]:value});
+      else await ref.set({cle:svc.id,date:iso(svc.date),service:svc.s,[f]:value});
+      known.add(svc.id); $("noteState").textContent="Enregistré ✓";
+    }catch(e){ delete local[f]; $("noteState").textContent="Non enregistré"; throw e; }
+  });
+}
+for(const t of champs()){
+  const f=t.dataset.f, key="n_"+f; let svc=null;
+  const commit=()=>{ clearTimeout(timers[key]); delete pending[key]; if(svc) saveNote(svc,f,t.value.trim()); };
+  t.oninput=()=>{ svc=cur; pending[key]=commit; clearTimeout(timers[key]); timers[key]=setTimeout(commit,900); };
+  t.onchange=commit;
+}
+
+/* ---------- Quantité affichée ---------- */
+function aFaire(l){
+  const q=qty(l);
+  if(q===null) return {q,big:"À faire",soit:""};
+  if(!l.par) return {q,big:avec(q,l.unite),soit:""};
+  const n=Math.ceil(q/l.par-1e-9);
+  return {q,big:n+(n>1?" portions":" portion"),soit:avec(n*l.par,l.unite)};
+}
+const liveData = () => Object.fromEntries(actifs().filter(p=>lines[p.id]).map(p=>[p.id,Object.assign({},lines[p.id],fiche(p))]));
+
+/* ---------- PDF A4 noir et blanc (Helvetica, encodage WinAnsi) ---------- */
+const WIN = {"€":128,"…":133,"Œ":140,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"œ":156,"−":45};
+function pdfStr(t){
+  let out="";
+  for(const ch of String(t).normalize("NFC").replace(/\s/g," ")){
+    let c=WIN[ch]||ch.codePointAt(0);
+    if(c>255||c<32) c=63;
+    const x=String.fromCharCode(c); out+=(x==="("||x===")"||x==="\\")?"\\"+x:x;
+  }
+  return out;
+}
+const ctx=document.createElement("canvas").getContext("2d");
+function wrap(t,size,max){
+  ctx.font=size+"px Helvetica, Arial, sans-serif";
+  const out=[]; let line="";
+  for(let w of String(t).split(/\s+/).filter(Boolean)){
+    const essai=line?line+" "+w:w;
+    if(ctx.measureText(essai).width<=max){ line=essai; continue; }
+    if(line) out.push(line);
+    while(ctx.measureText(w).width>max){ let n=w.length-1; while(n>1 && ctx.measureText(w.slice(0,n)).width>max) n--; out.push(w.slice(0,n)); w=w.slice(n); }
+    line=w;
+  }
+  if(line) out.push(line);
+  return out;
+}
+function makePdf(svc,data,info,missing,veille){
+  const pages=[]; let ops, y;
+  const text=(x,t,size,bold)=>ops.push("BT /F"+(bold?2:1)+" "+size+" Tf "+x+" "+y+" Td ("+pdfStr(t)+") Tj ET");
+  const page=()=>{ ops=[]; pages.push(ops); y=802; };
+  const room=h=>{ if(y-h<36){ page(); text(40,title(svc)+" (suite)",10,true); y-=22; } };
+  page();
+  text(40,"Les Bavards · 5 Avenues · Liste de préparation",15,true); y-=20;
+  text(40,title(svc),12,false); y-=24;
+  const todo=Object.values(data).filter(need).sort((a,b)=>(a.rang-b.rang)||(a.ordre-b.ordre));
+  if(veille.length){
+    text(40,"Prévu la veille",11,true); y-=17;
+    for(const x of veille){
+      const rows=wrap(libelle(x),10.5,470); room(rows.length*13+2);
+      ops.push("0.8 w 43 "+(y-1.5)+" 10 10 re S");
+      if(x.fait) ops.push("1.2 w 44.5 "+y+" m 51.5 "+(y+7)+" l 44.5 "+(y+7)+" m 51.5 "+y+" l S");
+      for(const t of rows){ text(70,t,10.5,false); y-=13; }
+      y-=2;
+    }
+    y-=8; room(40);
+  }
+  text(40,"Fait",9,true); text(70,"Produit",9,true); text(330,"À faire",9,true); y-=5;
+  ops.push("1 w 40 "+y+" m 555 "+y+" l S"); y-=12;
+  for(const l of todo){
+    room(15);
+    const a=aFaire(l);
+    ops.push("0.8 w 43 "+(y-1.5)+" 10 10 re S");
+    if(l.fait) ops.push("1.2 w 44.5 "+y+" m 51.5 "+(y+7)+" l 44.5 "+(y+7)+" m 51.5 "+y+" l S");
+    text(70,l.nom,10.5,false); text(330,a.big+(a.soit?"  ("+a.soit+")":""),10.5,true);
+    ops.push("0.3 w 40 "+(y-4)+" m 555 "+(y-4)+" l S"); y-=15;
+  }
+  if(!todo.length){ text(70,"Aucune préparation parmi les produits comptés.",11,false); y-=16; }
+  if(missing.length){
+    y-=6;
+    for(const t of wrap("ATTENTION, produits non comptés : "+missing.join(", ")+".",9,500)){ room(12); text(40,t,9,true); y-=12; }
+  }
+  for(const [f,nom] of Object.entries(NOTES)){
+    const rows=wrap(info[f]||"",10.5,390);
+    room(Math.max(1,rows.length)*13+8); y-=8;
+    text(40,nom+" :",10.5,true);
+    if(!rows.length){ ops.push("0.3 w 150 "+(y-2)+" m 555 "+(y-2)+" l S"); y-=13; }
+    for(const t of rows){ room(13); text(150,t,10.5,false); y-=13; }
+  }
+  /* assemblage : 1 catalogue, 2 pages, 3-4 polices, puis page + contenu */
+  const objs=["<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Count "+pages.length+" /Kids ["+pages.map((_,i)=>(5+2*i)+" 0 R").join(" ")+"] >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  pages.forEach((o,i)=>{
+    const body=o.join("\n");
+    objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*i)+" 0 R >>",
+      "<< /Length "+body.length+" >>\nstream\n"+body+"\nendstream");
+  });
+  let out="%PDF-1.4\n"; const off=[];
+  objs.forEach((o,i)=>{ off.push(out.length); out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"; });
+  const xref=out.length;
+  out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")
+    +"trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  return Uint8Array.from(out,c=>c.charCodeAt(0));
+}
+async function exportPdf(svc,data,info,missing,state,veille){
+  try{
+    await dl.save({filename:"prepa-5-avenues_"+iso(svc.date)+"_"+svc.s+".pdf",data:makePdf(svc,data,info,missing,veille||[])});
+    state.textContent="PDF généré.";
+  }catch(e){
+    const c=e&&e.code;
+    state.textContent=c==="declined"?"Téléchargement annulé.":c==="rate_limited"?"Patiente quelques secondes puis réessaie.":
+      c==="host_unavailable"?"Téléchargement impossible ici : ouvre la page dans un navigateur ou sur ordinateur.":"Le PDF n'a pas pu être généré.";
+  }
+}
+$("pdfBtn").onclick=()=>{
+  flush();
+  if(!ready||!notesReady||!extrasReady){ $("pdfState").textContent="Données en cours de chargement, réessaie."; return; }
+  exportPdf(cur,liveData(),notes,actifs().filter(p=>stockOf(p.id)===null).map(p=>p.nom),$("pdfState"),liste(extras));
+};
+
+/* ---------- Préparations notées pour le lendemain ---------- */
+let extras={}, extrasReady=false, unsubExtras=null;
+let demain=null, demainData={}, demainReady=false, unsubDemain=null;
+const liste = data => Object.entries(data).map(([id,x])=>Object.assign({},x,{id})).sort((a,b)=>(a.ordre-b.ordre)||a.id.localeCompare(b.id));
+const libelle = x => x.pid ? x.texte+" : "+(typeof x.qte==="number"?avec(x.qte,x.unite):"à faire") : String(x.texte||"");
+function ensureSvc(svc){
+  return queue("s/"+svc.id, async()=>{
+    if(known.has(svc.id)) return;
+    const ref=db.doc("services/"+svc.id);
+    if(!(await ref.get()).exists) await ref.set({cle:svc.id,date:iso(svc.date),service:svc.s});
+    known.add(svc.id);
+  });
+}
+function writeExtra(svc,ref,fn,ok){
+  ensureSvc(svc);
+  return queue(svc.id+"/x/"+ref.id, async()=>{ await chains["s/"+svc.id]; await fn(ref); if(ok) ok(); });
+}
+async function addExtra(data){
+  const svc=demain, ref=db.collection("services/"+svc.id+"/extras").doc();
+  $("demainState").textContent="Enregistrement…";
+  let done=false;
+  await writeExtra(svc,ref,r=>r.set(Object.assign({fait:false,ordre:Date.now()},data)),()=>{ done=true; });
+  $("demainState").textContent=done?"Enregistré ✓":"Non enregistré";
+  return done;
+}
+$("fProd").onsubmit=async e=>{
+  e.preventDefault(); if(!demain||!demainReady) return;
+  const p=produits.find(x=>x.id===$("xProd").value), q=parse($("xQte").value);
+  if(!p){ $("demainState").textContent="Choisis un produit."; return; }
+  if(q===undefined){ $("demainState").textContent="Quantité non valide : saisis un nombre."; return; }
+  const saisi=$("xQte").value; $("xQte").value=""; $("xProd").value="";
+  if(!await addExtra({pid:p.id,texte:p.nom,unite:p.unite,qte:q})){ $("xProd").value=p.id; $("xQte").value=saisi; }
+};
+$("fLibre").onsubmit=async e=>{
+  e.preventDefault(); if(!demain||!demainReady) return;
+  const t=$("xTexte").value.trim(); if(!t) return;
+  $("xTexte").value="";
+  if(!await addExtra({pid:"",texte:t})) $("xTexte").value=t;
+};
+(()=>{
+  const sel=$("xProd"), vide=el("option","","Choisir un produit…"); vide.value=""; sel.append(vide);
+  for(const [cat,l] of Object.entries(RAYONS)){
+    const g=el("optgroup"); g.label=cat;
+    for(const [id,nom,unite] of l){ const o=el("option","",nom+" ("+unite+")"); o.value=id; g.append(o); }
+    sel.append(g);
+  }
+})();
+function renderDemain(){
+  if(!demain) return;
+  $("demainTitre").textContent="Pour demain : "+title(demain);
+  for(const b of document.querySelectorAll("#demain .primary")) b.disabled=!demainReady;
+  const box=$("demainListe"); box.replaceChildren();
+  const l=liste(demainData);
+  if(!l.length) box.append(el("div","empty",demainReady?"Rien de noté pour le moment.":"Chargement…"));
+  for(const x of l){
+    const svc=demain, row=el("div","row"+(x.fait?" done":"")), info=el("div","info"), del=el("button","del","Retirer");
+    info.append(el("div","nom",libelle(x))); if(x.fait) info.append(el("div","sub","Fait"));
+    /* deux appuis pour éviter un retrait par erreur */
+    del.onclick=()=>{
+      if(del.dataset.sur){ writeExtra(svc,db.collection("services/"+svc.id+"/extras").doc(x.id),r=>r.delete()); return; }
+      del.dataset.sur="1"; del.textContent="Confirmer ?"; setTimeout(()=>{ delete del.dataset.sur; del.textContent="Retirer"; },4000);
+    };
+    row.append(info,del); box.append(row);
+  }
+}
+function watchDemain(){
+  const x=mk(day(new Date(),1),"midi");
+  if(!db || (demain && demain.id===x.id)) return;
+  if(unsubDemain) unsubDemain();
+  demain=x; demainData={}; demainReady=false; $("demainState").textContent=""; renderDemain();
+  unsubDemain=db.collection("services/"+x.id+"/extras").limit(500).onSnapshot(q=>{
+    if(demain.id!==x.id) return;
+    demainData={}; for(const d of q.docs) demainData[d.id]=d.data();
+    demainReady=true; renderDemain();
+  },fail);
+}
+/* en tête de « À préparer » et de l'historique */
+function viewExtras(m,svc,data,readonly){
+  const l=liste(data); if(!l.length) return;
+  m.append(el("h2","","Prévu la veille ("+l.filter(x=>x.fait).length+" / "+l.length+" fait)"));
+  for(const x of l){
+    const row=el("label","row"+(x.fait?" done":"")), c=el("input"), info=el("div","info");
+    c.type="checkbox"; c.checked=!!x.fait; c.disabled=readonly;
+    c.onchange=()=>writeExtra(svc,db.collection("services/"+svc.id+"/extras").doc(x.id),r=>r.update({fait:c.checked}));
+    info.append(el("div","nom",libelle(x))); row.append(c,info); m.append(row);
+  }
+}
+
+/* ---------- Vues ---------- */
+function groups(list,box,row){
+  let last=null;
+  for(const x of list){
+    const c=x.cat||"Produits"; if(c!==last){ box.append(el("h2","",c)); last=c; }
+    box.append(row(x));
+  }
+}
+function viewStock(m){
+  const list=actifs();
+  if(!list.length){ m.append(el("div","empty","Aucun produit avec un mini/maxi pour ce service.")); return; }
+  const count=el("p","sub"); count.id="count"; m.append(count);
+  groups(list,m,p=>{
+    const t=seuil(p), svc=cur;
+    const r=el("div","row"); r.dataset.pid=p.id;
+    const info=el("div","info");
+    info.append(el("div","nom",p.nom),el("div","sub",p.unite+(p.note?" · "+p.note:"")),el("div","sub",bornes(Object.assign({unite:p.unite},t))));
+    const st=el("div","step"), minus=el("button","","−"), inp=el("input"), plus=el("button","","+");
+    inp.inputMode="decimal"; inp.autocomplete="off"; inp.placeholder="–"; inp.setAttribute("aria-label","Stock actuel : "+p.nom);
+    minus.setAttribute("aria-label","Retirer "+fmt(p.pas)); plus.setAttribute("aria-label","Ajouter "+fmt(p.pas));
+    const commit=()=>{ delete pending[p.id]; clearTimeout(timers[p.id]); const v=parse(inp.value);
+      if(v===undefined){ error("Valeur non valide pour "+p.nom+" : saisis un nombre."); return; } setStock(svc,p,v); };
+    inp.oninput=()=>{ pending[p.id]=commit; clearTimeout(timers[p.id]); timers[p.id]=setTimeout(commit,900); };
+    inp.onchange=commit;
+    inp.onkeydown=e=>{ if(e.key==="Enter"){ const all=[...document.querySelectorAll(".step input")]; const n=all[all.indexOf(inp)+1]; n?n.focus():inp.blur(); } };
+    const bump=d=>{ const v=parse(inp.value); const n=Math.max(0,Math.round(((v||0)+(v==null&&d>0?0:d))*100)/100); inp.value=String(n).replace(".",","); commit(); };
+    minus.onclick=()=>bump(-p.pas); plus.onclick=()=>bump(p.pas);
+    for(const b of [minus,plus]) b.disabled=!ready;
+    inp.disabled=!ready;
+    st.append(minus,inp,plus); r.append(info,st); return r;
+  });
+  const go=el("button","primary","Voir la liste à préparer"); go.onclick=()=>show("prep"); m.append(go);
+}
+function prepList(data,m,readonly){
+  const all=Object.entries(data).map(([pid,l])=>Object.assign({pid},l)).sort((a,b)=>a.ordre-b.ordre);
+  const todo=all.filter(need).sort((a,b)=>(a.rang-b.rang)||(a.ordre-b.ordre));
+  if(todo.length){
+    const done=todo.filter(l=>l.fait).length;
+    const bar=el("div","bar"), i=el("i"); i.style.width=(100*done/todo.length)+"%"; bar.append(i);
+    const blocs=new Map(); for(const l of todo) if(!l.fait && l.duree) blocs.set(l.bloc||l.pid,l.duree);
+    const reste=[...blocs.values()].reduce((a,b)=>a+b,0);
+    const hors=todo.some(l=>!l.fait && !l.duree);
+    m.append(bar,el("p","sub",done+" / "+todo.length+" faite(s) · temps prévu restant : "+(reste>=60?Math.floor(reste/60)+" h "+String(reste%60).padStart(2,"0"):reste+" min")+(hors?" (hors produits sans durée)":"")));
+    for(const l of todo){
+      const r=el("label","row"+(l.fait?" done":"")), c=el("input"); c.type="checkbox"; c.checked=!!l.fait; c.disabled=readonly;
+      const svc=cur;
+      c.onchange=()=>{ if(svc.id===cur.id) save(svc,l.pid,{fait:c.checked}); };
+      const {big,soit,q}=aFaire(l), info=el("div","info");
+      info.append(el("div","nom",l.nom));
+      if(soit) info.append(el("div","sub","soit "+soit+" · manque "+avec(q,l.unite)+" pour le maxi"));
+      info.append(el("div","sub","Stock "+val(l.stock,l.unite)+" · "+bornes(l).toLowerCase()),
+        el("div","sub",l.duree?"⏱ "+l.duree+" min"+(l.bloc?" pour tout le bloc "+l.bloc:""):"Hors planning"));
+      r.append(c,info,el("div","qty",big)); m.append(r);
+    }
+  }
+  return {todo,all};
+}
+function viewPrep(m){
+  viewExtras(m,cur,extras,!extrasReady);
+  if(Object.keys(extras).length) m.append(el("h2","","D'après le stock"));
+  const miss=actifs().filter(p=>stockOf(p.id)===null);
+  if(miss.length) m.append(el("div","msg",miss.length+" produit(s) non compté(s), absent(s) de la liste : "+miss.map(p=>p.nom).join(", ")+"."));
+  const data=liveData();
+  const {todo}=prepList(data,m,!ready);
+  if(!todo.length) m.append(el("div","empty", !ready?"Chargement…" : miss.length ? "Rien à préparer parmi les produits comptés." : actifs().length?"Tout est au niveau : rien à préparer.":"Aucun produit pour ce service."));
+}
+async function viewHist(m){
+  const token=histOpen;
+  if(!db){ m.append(el("div","empty","Historique indisponible.")); return; }
+  try{
+    if(!token){
+      const q=await db.collection("services").orderBy("cle","desc").limit(60).get();
+      if(tab!=="hist"||histOpen) return;
+      m.replaceChildren();
+      if(q.empty) m.append(el("div","empty","Aucun comptage enregistré pour le moment."));
+      for(const d of q.docs){
+        const b=el("button","row hist"); b.append(el("span","nom",title(fromId(d.id))),el("span","","›"));
+        b.onclick=()=>{ histOpen=d.id; render(); }; m.append(b);
+      }
+    }else{
+      const q=await db.collection("services/"+token+"/lignes").limit(1000).get();
+      const fiche_=await db.doc("services/"+token).get(), info=fiche_.exists?fiche_.data():{};
+      if(tab!=="hist"||histOpen!==token) return;
+      m.replaceChildren();
+      const back=el("button","back","‹ Tous les services"); back.onclick=()=>{ histOpen=null; render(); };
+      m.append(back,el("h2","",title(fromId(token))));
+      const data={}; for(const d of q.docs) if(!d.id.startsWith("ex-")) data[d.id]=d.data();
+      const qx=await db.collection("services/"+token+"/extras").limit(500).get(), veille={};
+      if(tab!=="hist"||histOpen!==token) return;
+      for(const d of qx.docs) veille[d.id]=d.data();
+      viewExtras(m,fromId(token),veille,true);
+      const {todo,all}=prepList(data,m,true);
+      if(!todo.length) m.append(el("div","empty","Aucune préparation d'après le stock."));
+      const saisies=Object.entries(NOTES).filter(([f])=>info[f]);
+      if(saisies.length){
+        m.append(el("h2","","Notes du service"));
+        for(const [f,nom] of saisies){ const r=el("div","row"), i=el("div","info"); i.append(el("div","sub",nom),el("div","nom",info[f])); r.append(i); m.append(r); }
+      }
+      if(dl){
+        const b=el("button","primary","Télécharger ce service en PDF"), etat=el("p","sub");
+        /* l'historique ne connaît que les lignes saisies à l'époque */
+        const absents=produits.filter(p=>!data[p.id]).map(p=>p.nom);
+        b.onclick=()=>exportPdf(fromId(token),data,info,absents,etat,liste(veille));
+        m.append(b,etat);
+      }
+      const counted=all.filter(l=>typeof l.stock==="number");
+      m.append(el("h2","","Stock compté ("+counted.length+")"));
+      for(const l of counted){ const r=el("div","row"); r.append(el("div","info nom",l.nom),el("div","qty",avec(l.stock,l.unite))); m.append(r); }
+    }
+  }catch(e){ fail(e); }
+}
+/* Met à jour les valeurs sans reconstruire la saisie (le clavier reste ouvert) */
+function refresh(){
+  if(tab==="prep"){ render(); return; }
+  if(tab!=="stock") return;
+  let n=0;
+  for(const r of document.querySelectorAll(".row[data-pid]")){
+    const pid=r.dataset.pid, inp=r.querySelector("input"), v=stockOf(pid), p=produits.find(x=>x.id===pid);
+    if(document.activeElement!==inp && !pending[pid]) inp.value=v===null?"":String(v).replace(".",",");
+    inp.disabled=!ready; r.querySelectorAll("button").forEach(b=>b.disabled=!ready);
+    r.classList.toggle("low",v!==null && need(Object.assign({stock:v},seuil(p))));
+    if(v!==null) n++;
+  }
+  if($("count")) $("count").textContent=n+" / "+actifs().length+" produits comptés";
+}
+function render(){
+  const up=upcoming(new Date());
+  $("svcName").textContent=title(cur);
+  $("svcLabel").textContent=cur.id===up.id?"Pour le service suivant":cur.id<up.id?"Service passé":"Service à venir";
+  $("auto").style.display=cur.id===up.id?"none":"block";
+  $("prev").disabled=cur.id<=prevOf(up).id;
+  $("next").disabled=cur.id>=nextOf(nextOf(up)).id;
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  $("notes").hidden = !(tab==="prep" && db);
+  refreshNotes();
+  $("demain").hidden = !(tab==="demain" && db);
+  document.querySelector(".svc").style.display = tab==="demain"?"none":"flex";
+  if(tab==="demain") $("auto").style.display="none";
+  const m=$("main"); m.replaceChildren();
+  if(tab==="demain"){ watchDemain(); renderDemain(); return; }
+  if(tab==="hist"){ m.append(el("div","empty","Chargement…")); viewHist(m); return; }
+  if(tab==="stock"){ viewStock(m); refresh(); } else viewPrep(m);
+}
+function show(t){ flush(); tab=t; histOpen=null; render(); scrollTo(0,0); }
+function select(x,isManual){
+  flush();
+  cur=x; manual=isManual; lines={}; ready=false; notes={}; notesReady=false; extras={}; extrasReady=false;
+  if(unsubExtras){ unsubExtras(); unsubExtras=null; }
+  for(const t of champs()) t.value="";
+  $("noteState").textContent=""; $("pdfState").textContent="";
+  if(unsubNotes){ unsubNotes(); unsubNotes=null; }
+  if(unsub){ unsub(); unsub=null; }
+  render();
+  if(!db) return;
+  const id=x.id;
+  const slow=setTimeout(()=>error("Les données ne répondent pas encore. Vérifie la connexion."),10000);
+  const stop=db.collection("services/"+id+"/lignes").limit(1000).onSnapshot(q=>{
+    if(id!==cur.id) return;
+    if(!q.metadata.fromCache){ clearTimeout(slow); error(""); }
+    const data={}; for(const d of q.docs) data[d.id]=d.data();
+    const first=!ready; lines=data; ready=true;
+    if(first && tab!=="hist") render(); else refresh();
+  },e=>{ clearTimeout(slow); fail(e); });
+  unsub=()=>{ clearTimeout(slow); stop(); };
+  unsubExtras=db.collection("services/"+id+"/extras").limit(500).onSnapshot(q=>{
+    if(id!==cur.id) return;
+    extras={}; for(const d of q.docs) extras[d.id]=d.data();
+    extrasReady=true; if(tab==="prep") render();
+  },fail);
+  unsubNotes=db.doc("services/"+id).onSnapshot(d=>{
+    if(id!==cur.id) return;
+    /* une saisie en cours d'envoi reste prioritaire sur la copie reçue */
+    notes=Object.assign({},d.exists?d.data():{}); notesReady=true; refreshNotes();
+  },fail);
+}
+function tick(){
+  watchDemain();
+  const up=upcoming(new Date());
+  if(!manual && up.id!==cur.id && !(document.activeElement && document.activeElement.matches("textarea, input:not([type=checkbox])"))) select(up,false);
+}
+
+$("prev").onclick=()=>{ const x=prevOf(cur); select(x,x.id!==upcoming(new Date()).id); };
+$("next").onclick=()=>{ const x=nextOf(cur); select(x,x.id!==upcoming(new Date()).id); };
+$("auto").onclick=()=>select(upcoming(new Date()),false);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+setInterval(tick,60000);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) flush(); else tick(); });
+
+(async()=>{
+  render();
+  try{ db=window.claude?await window.claude.use("db"):null; }catch(e){ db=null; }
+  if(!db){ $("main").replaceChildren(el("div","empty","Données partagées indisponibles. Ouvre cette page depuis claude.ai en étant connecté.")); return; }
+  select(cur,false);
+  watchDemain();
+  window.claude.use("downloads").then(d=>{ dl=d; $("pdfBtn").hidden=!d; },()=>{});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "prepa-5-avenues",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

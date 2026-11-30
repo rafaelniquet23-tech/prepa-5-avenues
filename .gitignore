@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tablette/src/shared/
+tablette/src/config/
+pwa/dist/
+.env
+*.local
+supabase/.temp/
+.DS_Store
