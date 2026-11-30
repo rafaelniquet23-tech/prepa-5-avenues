@@ -135,10 +135,12 @@ begin
     where l.stock_at is null or l.stock_at <= excluded.stock_at;
 
   elsif new.type = 'fait' then
-    update lignes set fait = (d ->> 'fait')::boolean,
-                      fait_at = case when (d ->> 'fait')::boolean then new.action_at end,
-                      fait_maj_at = new.action_at
-    where service_id = new.service_id and pid = d ->> 'pid' and (fait_maj_at is null or fait_maj_at <= new.action_at);
+    -- (ligne créée si l'événement arrive avant le stock : l'ordre d'arrivée ne change pas le résultat)
+    insert into lignes as l (service_id, pid, nom, fait, fait_at, fait_maj_at)
+    values (new.service_id, d ->> 'pid', coalesce(nullif(new.libelle, ''), d ->> 'pid'), (d ->> 'fait')::boolean,
+            case when (d ->> 'fait')::boolean then new.action_at end, new.action_at)
+    on conflict (service_id, pid) do update set fait = excluded.fait, fait_at = excluded.fait_at, fait_maj_at = excluded.fait_maj_at
+    where l.fait_maj_at is null or l.fait_maj_at <= excluded.fait_maj_at;
 
   elsif new.type = 'note' then
     update services set
@@ -149,19 +151,22 @@ begin
     where id = new.service_id;
 
   elsif new.type = 'demain_ajout' then
-    insert into extras (service_id, id, pid, texte, unite, qte, ordre, note_at, fait_maj_at)
+    insert into extras as x (service_id, id, pid, texte, unite, qte, ordre, note_at)
     values (new.service_id, d ->> 'xid', coalesce(d ->> 'pid', ''), coalesce(d ->> 'texte', ''), coalesce(d ->> 'unite', ''),
-            (d ->> 'qte')::numeric, coalesce((d ->> 'ordre')::bigint, 0), new.action_at, new.action_at)
-    on conflict do nothing;
+            (d ->> 'qte')::numeric, coalesce((d ->> 'ordre')::bigint, 0), new.action_at)
+    on conflict (service_id, id) do update set pid = excluded.pid, texte = excluded.texte, unite = excluded.unite,
+      qte = excluded.qte, ordre = excluded.ordre, note_at = excluded.note_at
+    where x.note_at is null;
 
   elsif new.type = 'demain_retrait' then
-    update extras set retire = true, retire_at = new.action_at where service_id = new.service_id and id = d ->> 'xid' and not retire;
+    insert into extras as x (service_id, id, retire, retire_at) values (new.service_id, d ->> 'xid', true, new.action_at)
+    on conflict (service_id, id) do update set retire = true, retire_at = excluded.retire_at where not x.retire;
 
   elsif new.type = 'veille_fait' then
-    update extras set fait = (d ->> 'fait')::boolean,
-                      fait_at = case when (d ->> 'fait')::boolean then new.action_at end,
-                      fait_maj_at = new.action_at
-    where service_id = new.service_id and id = d ->> 'xid' and (fait_maj_at is null or fait_maj_at <= new.action_at);
+    insert into extras as x (service_id, id, fait, fait_at, fait_maj_at)
+    values (new.service_id, d ->> 'xid', (d ->> 'fait')::boolean, case when (d ->> 'fait')::boolean then new.action_at end, new.action_at)
+    on conflict (service_id, id) do update set fait = excluded.fait, fait_at = excluded.fait_at, fait_maj_at = excluded.fait_maj_at
+    where x.fait_maj_at is null or x.fait_maj_at <= excluded.fait_maj_at;
 
   elsif new.type = 'etat_complet' then
     s := d -> 'service';
@@ -403,3 +408,12 @@ grant execute on function public.signal_de_vie(timestamptz, text), public.retire
 grant execute on function public.ping() to anon, authenticated;
 grant execute on function public.consommer_code(text, text), public.reclamer(text[], int, boolean), public.marquer_alerte(text),
   public.verifier_cle_notifier(text) to service_role;
+
+-- plus ancien événement en attente de notification (pour attendre la fin du délai de regroupement)
+create function public.plus_ancien_en_attente(p_types text[]) returns timestamptz
+language sql stable security definer set search_path = public as $$
+  select min(e.recu_at) from evenements e
+  where e.a_notifier and e.type = any (p_types) and e.recu_at > now() - interval '2 days'
+    and not exists (select 1 from notifs_traitees t where t.evenement_id = e.id)
+$$;
+grant execute on function public.plus_ancien_en_attente(text[]) to service_role;

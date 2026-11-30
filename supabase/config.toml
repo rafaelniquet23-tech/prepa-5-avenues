@@ -1,0 +1,11 @@
+# Configuration Supabase CLI (déploiement). Le projet est relié par « supabase link ».
+project_id = "prepa-5-avenues"
+
+[auth]
+enable_signup = false
+
+[functions.appairer]
+verify_jwt = false   # le téléphone n'a pas encore d'identité ; le code est vérifié par la base
+
+[functions.notifier]
+verify_jwt = false   # appelée par la base avec le secret du coffre, ou par un téléphone (vérifié dans la fonction)
