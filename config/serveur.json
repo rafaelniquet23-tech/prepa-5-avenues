@@ -1,0 +1,8 @@
+{
+  "_lisez_moi": "Valeurs publiques (aucun secret ici). Remplies à l'installation de Supabase et de Cloudflare.",
+  "supabaseUrl": "",
+  "clePublique": "",
+  "urlPwa": "",
+  "vapidPublique": "",
+  "emailTablette": "tablette@bavards.invalid"
+}

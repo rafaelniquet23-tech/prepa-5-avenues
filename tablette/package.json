@@ -1,0 +1,68 @@
+{
+  "name": "prepa-5-avenues",
+  "productName": "Prépa 5 Avenues",
+  "version": "1.0.0",
+  "description": "Préparation cuisine — Les Bavards, 5 Avenues",
+  "author": "Les Bavards",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "copier": "node scripts/copier.mjs",
+    "start": "node scripts/copier.mjs && electron .",
+    "test": "node scripts/copier.mjs && node --test tests/",
+    "dist": "node scripts/copier.mjs && electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "fr.lesbavards.prepa5avenues",
+    "productName": "Prépa 5 Avenues",
+    "artifactName": "Prepa-5-Avenues-${version}-${arch}-${target}.${ext}",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Prépa 5 Avenues"
+    },
+    "portable": {
+      "artifactName": "Prepa-5-Avenues-${version}-portable.exe"
+    }
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.65.1"
+  },
+  "allowScripts": {
+    "electron-winstaller": false
+  }
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Prépa 5 Avenues</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <h1>Les Bavards · 5 Avenues · Préparations</h1>
+    <div class="sync" id="sync" role="status"><i></i><span id="syncTxt">…</span></div>
+    <button class="gear" id="gear" aria-label="Réglages">⚙</button>
+  </div>
+  <div class="svc" id="svcBar">
+    <button id="prev" aria-label="Service précédent">‹</button>
+    <div><small id="svcLabel">Pour le service suivant</small><strong id="svcName">…</strong></div>
+    <button id="next" aria-label="Service d'après">›</button>
+  </div>
+  <button id="auto" hidden>Revenir au service suivant</button>
+  <nav>
+    <button data-tab="stock" aria-selected="true">1. Stock</button>
+    <button data-tab="prep" aria-selected="false">2. À préparer</button>
+    <button data-tab="demain" aria-selected="false">3. Demain</button>
+    <button data-tab="hist" aria-selected="false">Historique</button>
+  </nav>
+</header>
+<div id="alertes"></div>
+<main id="main"><div class="empty">Chargement…</div></main>
+</div>
+<div id="pave" hidden></div>
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

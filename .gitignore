@@ -7,3 +7,4 @@ pwa/dist/
 *.local
 supabase/.temp/
 .DS_Store
+tablette/src/renderer/vendor/
