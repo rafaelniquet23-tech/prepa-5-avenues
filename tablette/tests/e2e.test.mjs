@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { _electron as electron } from "playwright-core";
 import { createRequire } from "node:module";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
@@ -17,12 +18,18 @@ const captures = process.env.PREPA_CAPTURES || fs.mkdtempSync(path.join(os.tmpdi
 fs.mkdirSync(captures, { recursive: true });
 
 const ouvertes = new Set();
-process.on("exit", () => { for (const a of ouvertes) try { a.process().kill("SIGKILL"); } catch {} });
-const lancer = async () => { const a = await electron.launch({ executablePath: require("electron"), args: [APP], env: { ...process.env, PREPA_TEST: "1", PREPA_DONNEES: donnees } }); ouvertes.add(a); return a; };
+function tuer(a) {
+  try { const pid = a.process().pid; if (process.platform === "win32") execSync(`taskkill /pid ${pid} /T /F`, { stdio: "ignore" }); else a.process().kill("SIGKILL"); } catch { /* déjà arrêtée */ }
+}
+process.on("exit", () => { for (const a of ouvertes) tuer(a); });
+const lancer = async () => { const a = await electron.launch({ executablePath: require("electron"), args: [APP], env: { ...process.env, PREPA_TEST: "1", PREPA_DONNEES: donnees } }); ouvertes.add(a); a.on("close", () => ouvertes.delete(a)); return a; };
 const photo = (page, nom) => page.screenshot({ path: path.join(captures, nom + ".png") });
 
 import { after } from "node:test";
-after(() => { for (const a of ouvertes) try { a.process().kill("SIGKILL"); } catch {} });
+after(() => {
+  for (const a of ouvertes) tuer(a);
+  setTimeout(() => process.exit(0), 3000).unref(); // ne jamais laisser le fichier de test bloqué
+});
 
 test("tablette hors ligne : saisie, pavé, liste, Demain, coupure brutale, redémarrage", async () => {
   let app = await lancer();
@@ -105,7 +112,7 @@ test("tablette hors ligne : saisie, pavé, liste, Demain, coupure brutale, redé
   await photo(page, "5-portrait");
 
   // coupure brutale (pas de fermeture propre) puis redémarrage
-  app.process().kill("SIGKILL");
+  tuer(app); // coupure brutale de toute l'application
   app = await lancer();
   page = await app.firstWindow();
   await page.setViewportSize({ width: 1280, height: 800 });

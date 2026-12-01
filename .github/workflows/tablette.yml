@@ -24,6 +24,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Tests de la tablette (stockage + application réelle sous Windows)
         working-directory: tablette
+        timeout-minutes: 8
         run: npm test
       - name: Fabrication du .exe
         working-directory: tablette

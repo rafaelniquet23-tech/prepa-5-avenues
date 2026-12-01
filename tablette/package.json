@@ -10,7 +10,7 @@
   "scripts": {
     "copier": "node scripts/copier.mjs",
     "start": "node scripts/copier.mjs && electron .",
-    "test": "node scripts/copier.mjs && node --test \"tests/*.test.mjs\"",
+    "test": "node scripts/copier.mjs && node --test --test-concurrency=1 --test-timeout=180000 \"tests/*.test.mjs\"",
     "dist": "node scripts/copier.mjs && electron-builder --win --x64 --publish never"
   },
   "build": {
