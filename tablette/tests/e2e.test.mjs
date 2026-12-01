@@ -22,7 +22,7 @@ function tuer(a) {
   try { const pid = a.process().pid; if (process.platform === "win32") execSync(`taskkill /pid ${pid} /T /F`, { stdio: "ignore" }); else a.process().kill("SIGKILL"); } catch { /* déjà arrêtée */ }
 }
 process.on("exit", () => { for (const a of ouvertes) tuer(a); });
-const lancer = async () => { const a = await electron.launch({ executablePath: require("electron"), args: [APP], env: { ...process.env, PREPA_TEST: "1", PREPA_DONNEES: donnees } }); ouvertes.add(a); a.on("close", () => ouvertes.delete(a)); return a; };
+const lancer = async () => { const a = await electron.launch({ executablePath: require("electron"), args: [APP], env: { ...process.env, PREPA_TEST: "1", PREPA_SANS_SERVEUR: "1", PREPA_DONNEES: donnees } }); ouvertes.add(a); a.on("close", () => ouvertes.delete(a)); return a; };
 const photo = (page, nom) => page.screenshot({ path: path.join(captures, nom + ".png") });
 
 import { after } from "node:test";

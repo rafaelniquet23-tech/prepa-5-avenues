@@ -16,6 +16,8 @@ import { exporter, importer } from "../shared/sauvegarde.js";
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ICI, "..");
 const serveur = JSON.parse(fs.readFileSync(path.join(SRC, "config", "serveur.json"), "utf8"));
+// Tests automatiques : serveur volontairement absent (scénario « hors ligne »), sans toucher au vrai projet
+if (process.env.PREPA_TEST === "1" && process.env.PREPA_SANS_SERVEUR === "1") Object.assign(serveur, { supabaseUrl: "", clePublique: "" });
 const TEST = process.env.PREPA_TEST === "1"; // tests automatiques : dossier de données imposé, pas de démarrage auto
 
 if (process.env.PREPA_DONNEES) app.setPath("userData", process.env.PREPA_DONNEES);
