@@ -11,7 +11,15 @@ import REGLAGES from "../_shared/reglages.json" with { type: "json" };
 import { CORS } from "../_shared/cors.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const vapidKeys = await webpush.importVapidKeys(JSON.parse(Deno.env.get("VAPID_KEYS") ?? "{}"));
+// VAPID_KEYS : JSON, éventuellement en base64 ou avec des guillemets échappés (selon l'outil qui l'a enregistré)
+function lireCles(brut: string) {
+  const t = brut.trim();
+  if (t.startsWith("{")) {
+    try { return JSON.parse(t); } catch { return JSON.parse(t.replace(/\\"/g, '"')); }
+  }
+  return JSON.parse(atob(t));
+}
+const vapidKeys = await webpush.importVapidKeys(lireCles(Deno.env.get("VAPID_KEYS") ?? "{}"));
 const contact = Deno.env.get("VAPID_CONTACT") ?? "mailto:contact@example.invalid";
 const dodo = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

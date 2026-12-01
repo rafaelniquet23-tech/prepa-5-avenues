@@ -12,8 +12,8 @@ lire() { python3 -c "import json;print(json.load(open('config/serveur.json')).ge
 echo "== 1/6 Connexion à votre compte Supabase (une page web va s'ouvrir) =="
 $SB login
 REF_ACTUEL=$(lire supabaseUrl | sed -E 's#https://([^.]+)\..*#\1#')
-read -r -p "Identifiant du projet (Project Settings > General > Project ID) [${REF_ACTUEL}] : " REF
-REF=${REF:-$REF_ACTUEL}
+if [ -n "$REF_ACTUEL" ]; then REF=$REF_ACTUEL; echo "Projet : $REF"; else
+  read -r -p "Identifiant du projet (Project Settings > General > Project ID) : " REF; fi
 URL="https://$REF.supabase.co"
 
 echo "== 2/6 Liaison du projet (tapez le mot de passe de la base ; il ne s'affiche pas) =="
@@ -24,12 +24,12 @@ cat > supabase/migrations/20261130000003_url_fonctions.sql <<SQL
 -- Adresse des fonctions de CE projet (valeur publique)
 insert into public.parametres values ('url_fonctions', '$URL/functions/v1') on conflict (cle) do update set valeur = excluded.valeur;
 SQL
-$SB db push
+$SB db push --linked
 
 echo "== 4/6 Adresse de l'application téléphone =="
 PWA_ACTUELLE=$(lire urlPwa)
-read -r -p "Adresse Cloudflare Pages (ex. https://prepa-5-avenues.pages.dev) [${PWA_ACTUELLE}] : " PWA
-PWA=${PWA:-$PWA_ACTUELLE}
+if [ -n "$PWA_ACTUELLE" ]; then PWA=$PWA_ACTUELLE; echo "Adresse : $PWA"; else
+  read -r -p "Adresse Cloudflare Pages (ex. https://prepa-5-avenues.pages.dev) : " PWA; fi
 
 echo "== 5/6 Clés de notification (VAPID) =="
 PUB=$(lire vapidPublique)
@@ -38,7 +38,8 @@ if [ -z "$PUB" ] || { read -r -p "Des clés existent déjà. Les remplacer ? Tou
   node scripts/vapid.mjs | python3 -c "
 import json,sys
 d=json.load(sys.stdin)
-open('$TMP','w').write('VAPID_KEYS='+json.dumps(json.dumps(d['cles']))+'\nVAPID_CONTACT=$PWA\n')
+import base64
+open('$TMP','w').write('VAPID_KEYS='+base64.b64encode(json.dumps(d['cles']).encode()).decode()+'\nVAPID_CONTACT=$PWA\n')
 print(d['publique'])" > "$TMP.pub"
   $SB secrets set --project-ref "$REF" --env-file "$TMP"
   PUB=$(cat "$TMP.pub"); rm -f "$TMP" "$TMP.pub"

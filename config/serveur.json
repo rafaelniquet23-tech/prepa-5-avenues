@@ -1,8 +1,8 @@
 {
   "_lisez_moi": "Valeurs publiques (aucun secret ici). Remplies à l'installation de Supabase et de Cloudflare.",
-  "supabaseUrl": "",
-  "clePublique": "",
-  "urlPwa": "",
-  "vapidPublique": "",
+  "supabaseUrl": "https://kjlsslrtuycpuaydfcgw.supabase.co",
+  "clePublique": "sb_publishable_jn6lYelwGyrRBXORsQPgCA__OOgeDRI",
+  "urlPwa": "https://prepa-5-avenues.pages.dev",
+  "vapidPublique": "BKAJuWHaxv59vwW6LMF7zaf23DsRtLIKeKUZBGJFRzN66uUmV24DuqFZzuEQNGuroPLKih6ywl3rpvmMab-jaSA",
   "emailTablette": "tablette@bavards.invalid"
 }

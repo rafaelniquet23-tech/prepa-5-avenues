@@ -58,7 +58,7 @@ before(async () => {
     if (f.includes("plateforme")) continue; // pg_cron, Realtime : propres à Supabase, non simulés ici
     await db.exec(readFileSync(new URL("../supabase/migrations/" + f, import.meta.url), "utf8"));
   }
-  await db.exec("insert into public.parametres values ('url_fonctions', 'https://exemple.supabase.co/functions/v1')");
+  await db.exec("insert into public.parametres values ('url_fonctions', 'https://exemple.supabase.co/functions/v1') on conflict (cle) do update set valeur = excluded.valeur");
 });
 
 test("critère 8 : sans appairage, aucune donnée n'est lisible", async () => {

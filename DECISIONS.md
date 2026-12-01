@@ -45,3 +45,4 @@ Format : choix — raison (une ligne). Vérifications en ligne faites le 30/11/2
 - Tests GitHub sous Node 24 (LTS disponible partout), développement local sous Node 26 — le code n'utilise que des fonctions communes aux deux.
 - Les tests de bout en bout de la tablette tournent aussi sur le runner Windows avant chaque .exe — vérifie le stockage sous NTFS.
 - Mode démonstration de la PWA (`?demo`) — vérification visuelle sans serveur, données marquées « fictives ».
+- Clés VAPID enregistrées en base64 (et lues aussi sous forme JSON échappée) — le fichier d'import des secrets Supabase garde les \" tels quels.
