@@ -388,6 +388,10 @@ grant insert on public.evenements to authenticated;
 grant select on public.telephones to authenticated;
 grant update (nom, mode, derniere_visite) on public.telephones to authenticated;
 grant select, insert, delete on public.abonnements to authenticated;
+-- Les fonctions serveur (clé service_role, jamais distribuée) : droits explicites, que l'option
+-- « Grant API access to new tables automatically » du projet soit cochée ou non.
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
 
 create policy lecture on public.services for select to authenticated using (public.lecteur());
 create policy lecture on public.lignes for select to authenticated using (public.lecteur());
