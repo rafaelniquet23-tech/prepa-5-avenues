@@ -15,7 +15,7 @@ cpSync(path.join(RACINE, "icones"), path.join(DIST, "icones"), { recursive: true
 const s = JSON.parse(readFileSync(path.join(RACINE, "config", "serveur.json"), "utf8"));
 writeFileSync(path.join(DIST, "config.js"), "window.PREPA_CONFIG = " + JSON.stringify({ supabaseUrl: s.supabaseUrl, clePublique: s.clePublique, vapidPublique: s.vapidPublique }) + ";\n");
 // en-têtes Cloudflare Pages : sécurité et service worker toujours à jour
-writeFileSync(path.join(DIST, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/sw.js\n  Cache-Control: no-cache\n");
+writeFileSync(path.join(DIST, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/sw.js\n  Cache-Control: no-cache\n");
 const liste = []; const h = createHash("sha256");
 (function parcourir(d) { for (const f of readdirSync(d)) { const p = path.join(d, f); if (statSync(p).isDirectory()) parcourir(p); else if (!["sw.js", "_headers"].includes(f)) { liste.push("./" + path.relative(DIST, p).split(path.sep).join("/")); h.update(readFileSync(p)); } } })(DIST);
 liste.push("./");
