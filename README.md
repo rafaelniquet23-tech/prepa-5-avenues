@@ -60,7 +60,7 @@ Les explications techniques sont dans `CONCEPTION.md` et les choix dans `DECISIO
 
 Sur GitHub, ouvrez le dépôt, puis **Actions** > **Tablette (.exe)** > **Run workflow** > **Run workflow**. Comptez environ 10 minutes. Ouvrez ensuite le passage terminé (coche verte) : en bas de la page, **Artifacts** > `prepa-5-avenues-tablette` contient :
 
-- `Prepa-5-Avenues-x.y.z-x64-nsis.exe` : l'installateur (recommandé) ;
+- `Prepa-5-Avenues-x.y.z-installateur.exe` : l'installateur (recommandé) ;
 - `Prepa-5-Avenues-x.y.z-portable.exe` : la version portable, sans installation ;
 - `SHA256SUMS.txt` : les empreintes de contrôle.
 

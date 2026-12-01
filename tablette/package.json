@@ -16,7 +16,6 @@
   "build": {
     "appId": "fr.lesbavards.prepa5avenues",
     "productName": "Prépa 5 Avenues",
-    "artifactName": "Prepa-5-Avenues-${version}-${arch}-${target}.${ext}",
     "files": [
       "src/**/*",
       "package.json"
@@ -48,10 +47,11 @@
       "allowToChangeInstallationDirectory": false,
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Prépa 5 Avenues"
+      "shortcutName": "Prépa 5 Avenues",
+      "artifactName": "Prepa-5-Avenues-${version}-installateur.${ext}"
     },
     "portable": {
-      "artifactName": "Prepa-5-Avenues-${version}-portable.exe"
+      "artifactName": "Prepa-5-Avenues-${version}-portable.${ext}"
     }
   },
   "dependencies": {
