@@ -23,8 +23,11 @@ drop table if exists public.extras cascade;
 drop table if exists public.services cascade;
 
 -- données de test de l'ancien journal (sinon les nouvelles contraintes refuseraient les anciennes lignes)
+-- Le journal est en ajout seul : on désactive le garde-fou le temps du nettoyage, puis on le rétablit.
+alter table public.evenements disable trigger evenements_ajout_seul;
 delete from public.notifs_traitees;
 delete from public.evenements;
+alter table public.evenements enable trigger evenements_ajout_seul;
 
 -- ---------- 2) journal des événements : nouveau format ----------
 -- service_id (AAAA-MM-JJ-[12]) devient jour (AAAA-MM-JJ) ; nouveaux types ; colonne section (pour le mail)

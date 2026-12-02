@@ -9,6 +9,6 @@
 select cron.unschedule('notifier-chaque-minute') where exists (select 1 from cron.job where jobname = 'notifier-chaque-minute');
 select cron.schedule('courriel-chaque-minute', '* * * * *', $$ select public.appeler_courriel('minute') $$);
 
--- Temps réel : on retire les anciennes tables, on ajoute les nouvelles.
+-- Temps réel : on retire les anciennes tables, on ajoute les nouvelles (tablette y est déjà).
 alter publication supabase_realtime drop table public.evenements;
-alter publication supabase_realtime add table public.preparations, public.inventaire, public.menu, public.tablette;
+alter publication supabase_realtime add table public.preparations, public.inventaire, public.menu;
