@@ -48,3 +48,15 @@ nav button[aria-current=true] span{color:var(--acc);font-weight:700}
 .etapes{padding-left:20px}.etapes li{margin-bottom:10px}
 .note b{display:block;font-size:13px;color:var(--mut);font-weight:600}
 .demo{background:#5c4500;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px;letter-spacing:.05em}
+
+/* Inventaire : pavé compact − [valeur] + sur la droite de la ligne */
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:46px;height:46px;min-width:46px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:22px;font-weight:700}
+.step input[type=text]{width:72px;height:46px;text-align:center;margin:0;padding:0 6px}
+.ligne.nc{opacity:.75}
+
+/* Bouton compact à l'intérieur d'une ligne (ex. « Retirer ») */
+.ligne button{width:auto;flex:0 0 auto;align-self:center;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.ligne button.danger{color:#b00020;border-color:#e2b6b6}
+label.note textarea{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:6px 0;resize:vertical}
+label.note b{display:block;font-size:13px;color:var(--mut);margin-top:6px}
