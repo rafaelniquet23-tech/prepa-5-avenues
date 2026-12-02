@@ -4,7 +4,7 @@
    Au démarrage : photo + relecture du journal ; une dernière ligne tronquée (coupure pendant l'écriture) est ignorée. */
 import fs from "node:fs";
 import path from "node:path";
-import { nouvelEtat, appliquer } from "../shared/etat.js";
+import { nouvelEtat, appliquer } from "../shared/modele.js";
 
 const LIMITE_JOURNAL = 3000;
 
@@ -55,7 +55,7 @@ export class Stockage {
     if (x.e) { appliquer(this.etat, x.e); this.attente.set(x.e.id, x.e); }
     if (x.a) for (const id of x.a) this.attente.delete(id);
     if (x.r) for (const ev of x.r) { this.attente.delete(ev.id); this.rejetes.push(ev); }
-    if (x.c) { this.etat.services[x.c.id] = x.c; } // service restauré (serveur), sans envoi
+    if (x.c) { this.etat.jours[x.c.date] = x.c; } // journée restaurée (serveur), sans envoi
   }
 
   ecrire(x) {
@@ -73,7 +73,7 @@ export class Stockage {
   appliquerEtAjouter(evenements) { for (const e of evenements) appliquer(this.etat, e); this.ajouter(evenements); }
   accuser(ids) { if (!ids.length) return; this.ecrire({ a: ids }); for (const id of ids) this.attente.delete(id); this.compacterSiBesoin(); }
   rejeter(ev) { this.ecrire({ r: [ev] }); this.attente.delete(ev.id); this.rejetes.push(ev); }
-  restaurerService(svc) { this.ecrire({ c: svc }); this.etat.services[svc.id] = svc; }
+  restaurerJour(j) { this.ecrire({ c: j }); this.etat.jours[j.date] = j; }
 
   enAttente() { return [...this.attente.values()]; }
 

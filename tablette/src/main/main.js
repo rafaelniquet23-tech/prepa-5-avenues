@@ -7,10 +7,8 @@ import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Stockage, Reglages } from "./stockage.js";
 import { Synchro } from "./synchro.js";
-import { PRODUITS, SERVICES, TABLETTE } from "../config/produits.js";
-import { executer, nouvelEtat } from "../shared/etat.js";
-import { resume } from "../shared/logique.js";
-import { depuisId } from "../shared/services.js";
+import { PRODUITS, TABLETTE } from "../config/produits.js";
+import { executer, nouvelEtat } from "../shared/modele.js";
 import { exporter, importer } from "../shared/sauvegarde.js";
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
@@ -123,15 +121,20 @@ const gerer = (nom, fn) => ipcMain.handle("prepa:" + nom, async (_e, ...a) => {
   try { return { ok: true, v: await fn(...a) }; } catch (e) { return { ok: false, erreur: e.message || String(e) }; }
 });
 
-gerer("init", () => ({ produits: PRODUITS, services: SERVICES, tablette: TABLETTE, statut: statutComplet(), pinDefini: !!reglages.get("pin"), urlPwa: serveur.urlPwa, version: app.getVersion() }));
-gerer("service", (id) => stockage.etat.services[id] || null);
+gerer("init", () => ({ produits: PRODUITS, tablette: TABLETTE, statut: statutComplet(), pinDefini: !!reglages.get("pin"), urlPwa: serveur.urlPwa, version: app.getVersion() }));
+gerer("jour", (d) => stockage.etat.jours[d] || null);
 gerer("action", (action) => {
   const evs = executer(stockage.etat, action, { produits: PRODUITS, maintenant: new Date(), uuid });
   if (evs.length) { stockage.ajouter(evs); synchro.planifier(300); envoyerStatut(); }
-  return { service: stockage.etat.services[action.service_id] || null, evenements: evs.length };
+  return { jour: stockage.etat.jours[action.jour] || null, evenements: evs.length };
 });
-gerer("historique", () => Object.values(stockage.etat.services)
-  .map((s) => ({ id: s.id, resume: resume(s, PRODUITS, depuisId(s.id)) })).sort((a, b) => b.id.localeCompare(a.id)));
+gerer("historique", () => Object.values(stockage.etat.jours).map((j) => {
+  const preps = Object.values(j.preps || {}).filter((x) => !x.retire);
+  const inv = Object.values(j.inv || {}).filter((x) => x.valeur != null);
+  const m = j.menu || {};
+  return { date: j.date, resume: { preps: preps.length, faits: preps.filter((x) => x.fait).length, inventaire: inv.length,
+    menu: ["entree", "plat", "dessert", "commentaire"].some((k) => (m[k] || "").trim()) } };
+}).sort((a, b) => b.date.localeCompare(a.date)));
 gerer("statut", () => statutComplet());
 gerer("synchroniser", () => synchro.planifier(0));
 
@@ -152,8 +155,19 @@ gerer("creerCode", async () => {
   const r = await synchro.rpc("creer_code_appairage");
   return { code: r.code, expire_at: r.expire_at, urlPwa: serveur.urlPwa };
 });
-gerer("telephones", async () => { exigerPin(); return synchro.get("telephones?select=id,nom,cree_at,derniere_visite,mode&order=cree_at"); });
+gerer("telephones", async () => { exigerPin(); return synchro.get("telephones?select=id,nom,cree_at,derniere_visite&order=cree_at"); });
 gerer("retirerTelephone", async (id) => { exigerPin(); await synchro.rpc("retirer_telephone", { p_id: id }); });
+
+// Destinataires des mails (modifiables dans l'app ; nécessite la connexion au serveur)
+gerer("destinataires", async () => { exigerPin(); return synchro.get("destinataires?select=email&order=email"); });
+gerer("ajouterDestinataire", async (email) => {
+  exigerPin();
+  await synchro.requete("/rest/v1/destinataires", { methode: "POST", corps: { email: String(email).trim() }, entetes: { Prefer: "resolution=ignore-duplicates,return=minimal" } });
+});
+gerer("retirerDestinataire", async (email) => {
+  exigerPin();
+  await synchro.requete("/rest/v1/destinataires?email=eq." + encodeURIComponent(email), { methode: "DELETE" });
+});
 
 gerer("enregistrerPdf", async (nom, octets) => {
   const r = await dialog.showSaveDialog(fenetre, { defaultPath: path.join(app.getPath("documents"), nom), filters: [{ name: "PDF", extensions: ["pdf"] }] });
@@ -177,29 +191,30 @@ gerer("importer", async () => {
   exigerPin();
   const r = await dialog.showOpenDialog(fenetre, { properties: ["openFile"], filters: [{ name: "Sauvegarde", extensions: ["json"] }] });
   if (r.canceled) return false;
-  const { services, enAttente } = importer(fs.readFileSync(r.filePaths[0], "utf8"));
+  const { jours, enAttente } = importer(fs.readFileSync(r.filePaths[0], "utf8"));
   const maintenant = new Date().toISOString(), evs = [];
-  for (const s of Object.values(services))
-    evs.push({ id: uuid(), type: "etat_complet", service_id: s.id, action_at: maintenant, libelle: "Import", quantite: "", donnees: { service: s, etat: resume(s, PRODUITS, depuisId(s.id)) } });
+  for (const j of Object.values(jours))
+    evs.push({ id: uuid(), type: "jour_complet", jour: j.date, action_at: maintenant, libelle: "Import", quantite: "", donnees: { jour: j } });
   stockage.appliquerEtAjouter(evs);
   // les actions non envoyées de l'ancienne tablette repartent avec leurs identifiants (pas de doublon)
   const inconnus = enAttente.filter((e) => e && e.id && !stockage.attente.has(e.id));
   if (inconnus.length) stockage.ajouter(inconnus);
   synchro.planifier(0); envoyerStatut();
-  return Object.keys(services).length;
+  return Object.keys(jours).length;
 });
 gerer("recupererServeur", async () => {
   exigerPin();
   const depuis = new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10);
-  const [svcs, lignes, extras] = await Promise.all([
-    synchro.get(`services?select=*&date=gte.${depuis}`), synchro.get(`lignes?select=*&service_id=gte.${depuis}`), synchro.get(`extras?select=*&service_id=gte.${depuis}`)]);
+  const [preps, inv, menus] = await Promise.all([
+    synchro.get(`preparations?select=*&jour=gte.${depuis}`), synchro.get(`inventaire?select=*&jour=gte.${depuis}`), synchro.get(`menu?select=*&jour=gte.${depuis}`)]);
   const etat = nouvelEtat();
-  for (const s of svcs) { const x = depuisId(s.id); etat.services[s.id] = { id: s.id, date: x.date, s: x.s, notes: { entree: s.entree || "", suggestion: s.suggestion || "", platjour: s.platjour || "", salade: s.salade || "" }, lignes: {}, extras: {} }; }
   const num = (v) => (v == null ? null : Number(v));
-  for (const l of lignes) if (etat.services[l.service_id]) etat.services[l.service_id].lignes[l.pid] = { pid: l.pid, nom: l.nom, unite: l.unite, rayon: l.rayon, ordre: l.ordre, rang: num(l.rang), duree: l.duree, bloc: l.bloc, par: num(l.par), mini: num(l.mini), maxi: num(l.maxi), stock: num(l.stock), stock_at: l.stock_at, fait: l.fait, fait_at: l.fait_at, fait_maj_at: l.fait_maj_at };
-  for (const x of extras) if (etat.services[x.service_id]) etat.services[x.service_id].extras[x.id] = { id: x.id, pid: x.pid, texte: x.texte, unite: x.unite, qte: num(x.qte), ordre: Number(x.ordre), note_at: x.note_at, fait: x.fait, fait_at: x.fait_at, fait_maj_at: x.fait_maj_at, retire: x.retire, retire_at: x.retire_at };
+  const J = (d) => etat.jours[d] || (etat.jours[d] = { date: d, preps: {}, inv: {}, menu: { at: {} } });
+  for (const p of preps) J(p.jour).preps[p.id] = { id: p.id, pid: p.pid, texte: p.texte, unite: p.unite, qte: num(p.qte), qte_maj_at: p.qte_maj_at, ordre: Number(p.ordre), fait: p.fait, fait_at: p.fait_at, fait_maj_at: p.fait_maj_at, retire: p.retire, retire_at: p.retire_at };
+  for (const i of inv) J(i.jour).inv[i.pid] = { valeur: num(i.valeur), at: i.at };
+  for (const mu of menus) J(mu.jour).menu = { entree: mu.entree || "", plat: mu.plat || "", dessert: mu.dessert || "", commentaire: mu.commentaire || "", at: mu.at || {} };
   let n = 0;
-  for (const s of Object.values(etat.services)) if (!stockage.etat.services[s.id]) { stockage.restaurerService(s); n++; }
+  for (const j of Object.values(etat.jours)) if (!stockage.etat.jours[j.date]) { stockage.restaurerJour(j); n++; }
   return n;
 });
 

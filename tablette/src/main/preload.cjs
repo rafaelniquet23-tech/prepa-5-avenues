@@ -6,9 +6,9 @@ const appel = (nom) => async (...a) => {
   if (!r.ok) throw new Error(r.erreur);
   return r.v;
 };
-const noms = ["init", "service", "action", "historique", "statut", "synchroniser", "definirPin", "verifierPin", "verrouiller",
-  "connexion", "deconnexion", "creerCode", "telephones", "retirerTelephone", "enregistrerPdf", "imprimer", "exporter",
-  "importer", "recupererServeur", "pleinEcran", "infos", "demarrageAuto", "quitter"];
+const noms = ["init", "jour", "action", "historique", "statut", "synchroniser", "definirPin", "verifierPin", "verrouiller",
+  "connexion", "deconnexion", "creerCode", "telephones", "retirerTelephone", "destinataires", "ajouterDestinataire", "retirerDestinataire",
+  "enregistrerPdf", "imprimer", "exporter", "importer", "recupererServeur", "pleinEcran", "infos", "demarrageAuto", "quitter"];
 
 contextBridge.exposeInMainWorld("prepa", Object.assign(Object.fromEntries(noms.map((n) => [n, appel(n)])), {
   surStatut: (fn) => ipcRenderer.on("prepa:statut", (_e, s) => fn(s)),

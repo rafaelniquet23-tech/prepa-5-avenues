@@ -1,18 +1,21 @@
-/* Document d'un service (PDF A4 noir et blanc + impression), repris de la référence.
+/* Document de la liste du matin (PDF A4 noir et blanc + impression).
    Le même « modèle » sert au PDF et à l'impression : les deux affichent exactement la même chose. */
-import { titre, depuisId } from "./services.js";
-import { preparation, aFaire, libelleExtra, NOTES } from "./logique.js";
-import { hhmm } from "./temps.js";
+import { dateLongue, hhmm } from "./temps.js";
+import { avec } from "./nombres.js";
+import { listeMatin, menuVue } from "./vues.js";
+import { LIBELLE_MENU } from "./modele.js";
 
-export function modele(svcEtat, produits, id = svcEtat.id) {
-  const svc = depuisId(id);
-  const p = preparation(svcEtat, produits, svc);
+export function modele(jourEtat, produits, date) {
+  const v = listeMatin(jourEtat, produits);
+  const m = menuVue(jourEtat);
   return {
-    id, titre: titre(svc),
-    veille: p.veille.map((x) => ({ texte: libelleExtra(x), fait: !!x.fait, heure: x.fait_at ? hhmm(x.fait_at) : "" })),
-    todo: p.todo.map((l) => { const a = aFaire(l); return { nom: l.nom, grand: a.grand, soit: a.soit, fait: !!l.fait, heure: l.fait_at ? hhmm(l.fait_at) : "" }; }),
-    manquants: p.manquants,
-    notes: Object.entries(NOTES).map(([f, nom]) => ({ nom, texte: (svcEtat.notes || {})[f] || "" })),
+    date, titre: dateLongue(date),
+    items: v.items.map((it) => ({
+      nom: it.texte,
+      qte: typeof it.qte === "number" ? avec(it.qte, it.unite) : (it.pid ? "à faire" : ""),
+      fait: !!it.fait, heure: it.fait_at ? hhmm(it.fait_at) : "",
+    })),
+    menu: ["entree", "plat", "dessert", "commentaire"].map((k) => ({ nom: LIBELLE_MENU[k], texte: m[k] })).filter((x) => x.texte),
   };
 }
 
@@ -27,7 +30,7 @@ export function pdfStr(t) {
   return out;
 }
 
-/** Largeur approchée Helvetica (0,5 em par caractère, 0,28 pour les espaces et lettres fines) si aucune mesure fournie */
+/** Largeur approchée Helvetica si aucune mesure fournie */
 export const mesureApprochee = (t, size) => [...String(t)].reduce((w, c) => w + (" iltfjr.,;:'!|".includes(c) ? 0.28 : /[A-ZÀ-ÖØ-Þmw]/.test(c) ? 0.72 : 0.55) * size, 0);
 
 function couper(t, size, max, mesure) {
@@ -48,45 +51,31 @@ export function makePdf(m, mesure = mesureApprochee) {
   const pages = []; let ops, y;
   const text = (x, t, size, bold) => ops.push("BT /F" + (bold ? 2 : 1) + " " + size + " Tf " + x + " " + y + " Td (" + pdfStr(t) + ") Tj ET");
   const page = () => { ops = []; pages.push(ops); y = 802; };
-  const room = (h) => { if (y - h < 36) { page(); text(40, m.titre + " (suite)", 10, true); y -= 22; } };
+  const room = (h) => { if (y - h < 36) { page(); text(40, "Préparations du matin (suite)", 10, true); y -= 22; } };
   const caseFait = (fait) => {
     ops.push("0.8 w 43 " + (y - 1.5) + " 10 10 re S");
     if (fait) ops.push("1.2 w 44.5 " + y + " m 51.5 " + (y + 7) + " l 44.5 " + (y + 7) + " m 51.5 " + y + " l S");
   };
   page();
-  text(40, "Les Bavards · 5 Avenues · Liste de préparation", 15, true); y -= 20;
+  text(40, "Les Bavards · 5 Avenues · Préparations du matin", 15, true); y -= 20;
   text(40, m.titre, 12, false); y -= 24;
-  if (m.veille.length) {
-    text(40, "Prévu la veille", 11, true); y -= 17;
-    for (const x of m.veille) {
-      const rows = couper(x.texte, 10.5, 400, mesure); room(rows.length * 13 + 2);
-      caseFait(x.fait);
-      if (x.heure) text(500, "fait " + x.heure, 9, false);
-      for (const r of rows) { text(70, r, 10.5, false); y -= 13; }
-      y -= 2;
-    }
-    y -= 8; room(40);
-  }
-  text(40, "Fait", 9, true); text(70, "Produit", 9, true); text(330, "À faire", 9, true); y -= 5;
+  text(40, "Fait", 9, true); text(70, "À préparer", 9, true); text(360, "Quantité", 9, true); y -= 5;
   ops.push("1 w 40 " + y + " m 555 " + y + " l S"); y -= 12;
-  for (const l of m.todo) {
+  for (const l of m.items) {
     room(15);
     caseFait(l.fait);
-    text(70, l.nom, 10.5, false); text(330, l.grand + (l.soit ? "  (" + l.soit + ")" : ""), 10.5, true);
+    text(70, l.nom, 10.5, false); if (l.qte) text(360, l.qte, 10.5, true);
     if (l.heure) text(500, "fait " + l.heure, 9, false);
     ops.push("0.3 w 40 " + (y - 4) + " m 555 " + (y - 4) + " l S"); y -= 15;
   }
-  if (!m.todo.length) { text(70, "Aucune préparation parmi les produits comptés.", 11, false); y -= 16; }
-  if (m.manquants.length) {
-    y -= 6;
-    for (const r of couper("ATTENTION, produits non comptés : " + m.manquants.join(", ") + ".", 9, 500, mesure)) { room(12); text(40, r, 9, true); y -= 12; }
-  }
-  for (const n of m.notes) {
-    const rows = couper(n.texte, 10.5, 390, mesure);
-    room(Math.max(1, rows.length) * 13 + 8); y -= 8;
-    text(40, n.nom + " :", 10.5, true);
-    if (!rows.length) { ops.push("0.3 w 150 " + (y - 2) + " m 555 " + (y - 2) + " l S"); y -= 13; }
-    for (const r of rows) { room(13); text(150, r, 10.5, false); y -= 13; }
+  if (!m.items.length) { text(70, "Aucune préparation prévue.", 11, false); y -= 16; }
+  if (m.menu.length) {
+    y -= 10; room(20); text(40, "Menu du jour", 11, true); y -= 16;
+    for (const n of m.menu) {
+      const rows = couper(n.texte, 10.5, 390, mesure); room(Math.max(1, rows.length) * 13 + 2);
+      text(40, n.nom + " :", 10.5, true);
+      rows.forEach((r, i) => { if (i) room(13); text(160, r, 10.5, false); y -= 13; });
+    }
   }
   const objs = ["<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Count " + pages.length + " /Kids [" + pages.map((_, i) => (5 + 2 * i) + " 0 R").join(" ") + "] >>",
@@ -111,16 +100,14 @@ export function htmlImpression(m) {
   const caseF = (f) => `<span class="c">${f ? "✕" : ""}</span>`;
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(m.titre)}</title><style>
 @page{size:A4;margin:14mm}body{font:11pt Helvetica,Arial,sans-serif;color:#000;background:#fff}
-h1{font-size:15pt;margin:0}h2{font-size:12pt;font-weight:400;margin:4px 0 14px}h3{font-size:11pt;margin:10px 0 4px}
+h1{font-size:15pt;margin:0}h2{font-size:12pt;font-weight:400;margin:4px 0 14px}h3{font-size:11pt;margin:14px 0 4px}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:.3pt solid #000;padding:3px 4px;text-align:left;vertical-align:top}
 th{font-size:9pt;border-bottom:1pt solid #000}.c{display:inline-block;width:10pt;height:10pt;border:.8pt solid #000;text-align:center;line-height:10pt;font-size:9pt}
-.q{font-weight:700}.h{font-size:9pt}.att{font-weight:700;font-size:9pt;margin-top:8px}.n{margin-top:8px}.n b{display:inline-block;width:110pt}
-</style></head><body><h1>Les Bavards · 5 Avenues · Liste de préparation</h1><h2>${esc(m.titre)}</h2>
-${m.veille.length ? `<h3>Prévu la veille</h3><table>${m.veille.map((x) => `<tr><td style="width:18pt">${caseF(x.fait)}</td><td>${esc(x.texte)}</td><td class="h">${x.heure ? "fait " + x.heure : ""}</td></tr>`).join("")}</table>` : ""}
-<table><tr><th style="width:18pt">Fait</th><th>Produit</th><th>À faire</th><th></th></tr>
-${m.todo.map((l) => `<tr><td>${caseF(l.fait)}</td><td>${esc(l.nom)}</td><td class="q">${esc(l.grand)}${l.soit ? " (" + esc(l.soit) + ")" : ""}</td><td class="h">${l.heure ? "fait " + l.heure : ""}</td></tr>`).join("")}
-${m.todo.length ? "" : `<tr><td></td><td colspan="3">Aucune préparation parmi les produits comptés.</td></tr>`}</table>
-${m.manquants.length ? `<p class="att">ATTENTION, produits non comptés : ${esc(m.manquants.join(", "))}.</p>` : ""}
-${m.notes.map((n) => `<div class="n"><b>${esc(n.nom)} :</b> ${esc(n.texte) || "________________________________"}</div>`).join("")}
+.q{font-weight:700}.h{font-size:9pt}.n{margin-top:6px}.n b{display:inline-block;width:150pt}
+</style></head><body><h1>Les Bavards · 5 Avenues · Préparations du matin</h1><h2>${esc(m.titre)}</h2>
+<table><tr><th style="width:18pt">Fait</th><th>À préparer</th><th>Quantité</th><th></th></tr>
+${m.items.map((l) => `<tr><td>${caseF(l.fait)}</td><td>${esc(l.nom)}</td><td class="q">${esc(l.qte)}</td><td class="h">${l.heure ? "fait " + l.heure : ""}</td></tr>`).join("")}
+${m.items.length ? "" : `<tr><td></td><td colspan="3">Aucune préparation prévue.</td></tr>`}</table>
+${m.menu.length ? `<h3>Menu du jour</h3>${m.menu.map((n) => `<div class="n"><b>${esc(n.nom)} :</b> ${esc(n.texte)}</div>`).join("")}` : ""}
 </body></html>`;
 }

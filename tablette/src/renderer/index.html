@@ -16,15 +16,16 @@
     <button class="gear" id="gear" aria-label="Réglages">⚙</button>
   </div>
   <div class="svc" id="svcBar">
-    <button id="prev" aria-label="Service précédent">‹</button>
-    <div><small id="svcLabel">Pour le service suivant</small><strong id="svcName">…</strong></div>
-    <button id="next" aria-label="Service d'après">›</button>
+    <button id="prev" aria-label="Jour précédent">‹</button>
+    <div><small id="svcLabel">&nbsp;</small><strong id="svcName">…</strong></div>
+    <button id="next" aria-label="Jour suivant">›</button>
   </div>
-  <button id="auto" hidden>Revenir au service suivant</button>
+  <button id="auto" hidden>Revenir à aujourd'hui</button>
   <nav>
-    <button data-tab="stock" aria-selected="true">1. Stock</button>
-    <button data-tab="prep" aria-selected="false">2. À préparer</button>
-    <button data-tab="demain" aria-selected="false">3. Demain</button>
+    <button data-tab="matin" aria-selected="true">Matin</button>
+    <button data-tab="lendemain" aria-selected="false">Lendemain</button>
+    <button data-tab="inventaire" aria-selected="false">Inventaire</button>
+    <button data-tab="menu" aria-selected="false">Menu</button>
     <button data-tab="hist" aria-selected="false">Historique</button>
   </nav>
 </header>

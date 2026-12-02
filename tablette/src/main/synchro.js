@@ -83,7 +83,7 @@ export class Synchro {
   }
 
   async envoyerLot(lot) {
-    const lignes = lot.map((e) => ({ id: e.id, type: e.type, service_id: e.service_id, libelle: e.libelle || "", quantite: e.quantite || "", action_at: e.action_at, donnees: e.donnees || {} }));
+    const lignes = lot.map((e) => ({ id: e.id, type: e.type, jour: e.jour, libelle: e.libelle || "", quantite: e.quantite || "", action_at: e.action_at, donnees: e.donnees || {} }));
     try {
       await this.requete("/rest/v1/evenements", { methode: "POST", corps: lignes, entetes: { Prefer: "resolution=ignore-duplicates,return=minimal" } });
       this.stockage.accuser(lot.map((e) => e.id));
