@@ -46,3 +46,14 @@ Format : choix — raison (une ligne). Vérifications en ligne faites le 30/11/2
 - Les tests de bout en bout de la tablette tournent aussi sur le runner Windows avant chaque .exe — vérifie le stockage sous NTFS.
 - Mode démonstration de la PWA (`?demo`) — vérification visuelle sans serveur, données marquées « fictives ».
 - Clés VAPID enregistrées en base64 (et lues aussi sous forme JSON échappée) — le fichier d'import des secrets Supabase garde les \" tels quels.
+
+## Refonte (2 décembre 2026) : prépas à la main, mails au lieu du push
+- Les préparations ne sont plus calculées depuis le stock : on coche à la main, la veille, ce qu'il faut préparer le lendemain matin (produits connus + lignes libres, avec quantités) — demande de l'utilisateur.
+- L'inventaire devient une page séparée (comptage libre), sans effet sur les préparations ; un mail part quand il est fait.
+- Menu du jour : entrée / plat ou suggestion / dessert / commentaire, tous facultatifs.
+- Les téléphones (managers) deviennent contributeurs : ils modifient prépas, inventaire et menu ; la RLS autorise désormais tablette ET téléphones à écrire dans le journal.
+- Plus de notifications push (ni VAPID) : tout passe par mail, regroupé 3 min après la dernière modification, par section (prépas / menu / inventaire).
+- Mails envoyés via Gmail + mot de passe d'application (SMTP, denomailer), car pas de nom de domaine — choix de l'utilisateur. Secrets GMAIL_USER / GMAIL_APP_PASSWORD dans Supabase, jamais dans le dépôt.
+- Destinataires modifiables dans l'app (table destinataires), sans refabriquer le .exe.
+- Journal d'événements conservé (hors ligne + idempotence) : nouveaux types prepa_*, inv_*, menu_* ; clé « jour » (AAAA-MM-JJ) au lieu du service midi/soir.
+- Migration non destructive (comptes auth conservés) ; données de test effacées.
