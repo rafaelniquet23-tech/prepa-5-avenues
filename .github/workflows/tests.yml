@@ -16,4 +16,4 @@ jobs:
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }
       - working-directory: supabase/functions
-        run: deno check notifier/index.ts appairer/index.ts && deno test --no-check --allow-net tests/
+        run: deno check courriel/index.ts appairer/index.ts && deno test --no-check --allow-net tests/

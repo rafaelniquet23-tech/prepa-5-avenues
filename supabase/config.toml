@@ -7,5 +7,5 @@ enable_signup = false
 [functions.appairer]
 verify_jwt = false   # le téléphone n'a pas encore d'identité ; le code est vérifié par la base
 
-[functions.notifier]
-verify_jwt = false   # appelée par la base avec le secret du coffre, ou par un téléphone (vérifié dans la fonction)
+[functions.courriel]
+verify_jwt = false   # appelée par la base avec le secret du coffre (vérifié dans la fonction)
